@@ -117,7 +117,7 @@ router.get('/nearby', async (req, res) => {
       }
     }
     
-    if (!latitude || !longitude) {
+    if (latitude === undefined || latitude === null || longitude === undefined || longitude === null) {
       return res.status(400).json({ message: 'Location required' });
     }
 
@@ -167,23 +167,23 @@ router.get('/nearby', async (req, res) => {
 
     const { pool } = require('../db');
 
-    let sqlWhere = `e.status = 'approved' AND (e.latitude IS NULL OR e.longitude IS NULL OR (e.latitude BETWEEN $3 AND $4 AND e.longitude BETWEEN $5 AND $6))`;
-    const sqlParams = [lat, lng, minLat, maxLat, minLng, maxLng];
-    let paramIdx = 7;
+    // $1=minLat $2=maxLat $3=minLng $4=maxLng — no unused params so PostgreSQL can infer types
+    let sqlWhere = `e.status = 'approved' AND (e.latitude IS NULL OR e.longitude IS NULL OR (e.latitude BETWEEN $1 AND $2 AND e.longitude BETWEEN $3 AND $4))`;
+    const sqlParams = [minLat, maxLat, minLng, maxLng];
+    let paramIdx = 5;
 
     if (category) {
-      const cats = category.split(',');
-      sqlWhere += ` AND e.category = ANY($${paramIdx})`;
-      sqlParams.push(cats);
+      sqlWhere += ` AND e.category = ANY($${paramIdx}::text[])`;
+      sqlParams.push(category.split(','));
       paramIdx++;
     }
     if (resolvedDateFrom) {
-      sqlWhere += ` AND e.date >= $${paramIdx}`;
+      sqlWhere += ` AND e.date >= $${paramIdx}::date`;
       sqlParams.push(resolvedDateFrom);
       paramIdx++;
     }
     if (resolvedDateTo) {
-      sqlWhere += ` AND e.date <= $${paramIdx}`;
+      sqlWhere += ` AND e.date <= $${paramIdx}::date`;
       sqlParams.push(resolvedDateTo);
       paramIdx++;
     }

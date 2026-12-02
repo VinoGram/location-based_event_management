@@ -828,9 +828,14 @@ export default function EventDiscovery({ userLocation, currency, deepLinkEventId
       )}
 
       {/* Tab Content */}
-      {!isSearching && activeTab === 'discover' && userLocation && (
+      {!isSearching && activeTab === 'discover' && (
         <>
-          {loading && events.length === 0 ? (
+          {!userLocation ? (
+            <div style={{ textAlign: 'center', padding: '48px 0' }}>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white mx-auto"></div>
+              <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: 13, marginTop: 12 }}>Detecting your location...</p>
+            </div>
+          ) : loading && events.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '48px 0' }}>
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white mx-auto"></div>
             </div>
@@ -1068,25 +1073,7 @@ export default function EventDiscovery({ userLocation, currency, deepLinkEventId
         <GroupChatModal onClose={() => setShowGlobalChat(false)} />
       )}
 
-      {!userLocation && (
-        <div className="text-center py-12">
-          <div className="bg-gradient-to-br from-red-500/10 to-red-600/10 backdrop-blur-xl rounded-3xl border border-red-500/30 p-8 max-w-md mx-auto">
-            <div className="w-16 h-16 bg-gradient-to-r from-red-500 to-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-              </svg>
-            </div>
-            <h3 className="text-xl font-bold text-white mb-2">Location Access Required</h3>
-            <p className="text-white/70 mb-4">This app requires location access to function. Please enable location permissions and refresh the page.</p>
-            <button
-              onClick={() => window.location.reload()}
-              className="w-full bg-gradient-to-r from-red-500 to-red-600 text-white py-3 px-6 rounded-xl font-semibold hover:from-red-600 hover:to-red-700 transition-all"
-            >
-              Refresh Page
-            </button>
-          </div>
-        </div>
-      )}
+
       
 
       
