@@ -162,11 +162,6 @@ export default function CreateEvent() {
     finally { setLocationLoading(false); }
   };
 
-  const geocodeAddress = async () => {
-    if (!addressInput) { toast.error('Please enter an address first'); return; }
-    searchLocations(addressInput);
-  };
-
   return (
     <div style={S.wrap}>
       {/* Header */}
@@ -260,35 +255,21 @@ export default function CreateEvent() {
         {/* Location */}
         <div style={S.card}>
           <label style={{ ...S.label, marginBottom: 16 }}><IcoMapPin /> Location</label>
-          <div style={{ marginBottom: 12 }}>
-            <input style={S.input} type="text" required placeholder="Venue name (e.g. Eko Hotel)"
-              value={formData.location.name}
-              onChange={e => setFormData(p => ({ ...p, location: { ...p.location, name: e.target.value } }))}
-              onFocus={e => (e.target.style.borderColor = '#FB8B24')}
-              onBlur={e => (e.target.style.borderColor = 'rgba(221,170,82,0.18)')}
-            />
-          </div>
           <div style={{ position: 'relative', marginBottom: 12 }}>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <input style={{ ...S.input, flex: 1 }} type="text" required placeholder="Type address to search..."
-                value={addressInput}
-                onChange={e => {
-                  setAddressInput(e.target.value);
-                  if (debounceRef.current) clearTimeout(debounceRef.current);
-                  debounceRef.current = setTimeout(() => searchLocations(e.target.value), 400);
-                }}
-                onFocus={e => { e.target.style.borderColor = '#FB8B24'; if (locationSuggestions.length) setShowSuggestions(true); }}
-                onBlur={e => { e.target.style.borderColor = 'rgba(221,170,82,0.18)'; setTimeout(() => setShowSuggestions(false), 200); }}
-              />
-              <button type="button" onClick={geocodeAddress} disabled={locationLoading} style={{
-                display: 'flex', alignItems: 'center', gap: 6, padding: '12px 18px',
-                background: 'rgba(59,130,246,0.15)', border: '1px solid rgba(59,130,246,0.35)',
-                borderRadius: 12, color: '#60a5fa', fontWeight: 600, fontSize: 13, cursor: 'pointer',
-                whiteSpace: 'nowrap', flexShrink: 0,
-              }}>
-                <IcoSearch />{locationLoading ? 'Searching...' : 'Search'}
-              </button>
-            </div>
+            <input style={S.input} type="text" required placeholder="Search for a venue or address..."
+              value={addressInput}
+              onChange={e => {
+                setAddressInput(e.target.value);
+                setFormData(p => ({ ...p, location: { ...p.location, name: e.target.value, latitude: 0, longitude: 0 } }));
+                if (debounceRef.current) clearTimeout(debounceRef.current);
+                debounceRef.current = setTimeout(() => searchLocations(e.target.value), 400);
+              }}
+              onFocus={e => { e.target.style.borderColor = '#FB8B24'; if (locationSuggestions.length) setShowSuggestions(true); }}
+              onBlur={e => { e.target.style.borderColor = 'rgba(221,170,82,0.18)'; setTimeout(() => setShowSuggestions(false), 150); }}
+            />
+            {locationLoading && (
+              <div style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', color: 'rgba(255,255,255,0.4)', fontSize: 12 }}>Searching...</div>
+            )}
             {showSuggestions && locationSuggestions.length > 0 && (
               <div style={{
                 position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 50,
@@ -298,7 +279,7 @@ export default function CreateEvent() {
                 {locationSuggestions.map((s, i) => (
                   <button key={i} type="button" onMouseDown={() => {
                     setFormData(p => ({ ...p, location: { name: s.name, address: s.address, latitude: s.latitude, longitude: s.longitude } }));
-                    setAddressInput(s.address);
+                    setAddressInput(s.name);
                     setShowSuggestions(false);
                     setShowMap(true);
                     toast.success('Location selected!');
