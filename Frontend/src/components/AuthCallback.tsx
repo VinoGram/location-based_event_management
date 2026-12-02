@@ -14,7 +14,8 @@ export function AuthCallback({ onAuthSuccess }: AuthCallbackProps) {
     const error = params.get('error');
 
     if (error || !token || !userParam) {
-      window.location.href = '/';
+      window.history.replaceState({}, '', '/');
+      onAuthSuccess(null);
       return;
     }
 
@@ -22,13 +23,15 @@ export function AuthCallback({ onAuthSuccess }: AuthCallbackProps) {
       const user = JSON.parse(decodeURIComponent(userParam));
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify(user));
-      onAuthSuccess(user);
       if (typeof window.gtag === 'function') {
         window.gtag('event', 'login', { method: 'Google' });
       }
-      window.location.href = '/';
+      // Clean the URL without a hard reload, then hand off to App
+      window.history.replaceState({}, '', '/');
+      onAuthSuccess(user);
     } catch {
-      window.location.href = '/';
+      window.history.replaceState({}, '', '/');
+      onAuthSuccess(null);
     }
   }, [onAuthSuccess]);
 

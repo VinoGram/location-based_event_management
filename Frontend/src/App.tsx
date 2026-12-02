@@ -41,6 +41,7 @@ function App() {
   const [userLocation, setUserLocation] = useState<{latitude: number, longitude: number} | null>(null);
   const [currentView, setCurrentView] = useState<'events' | 'profile' | 'premium' | 'settings' | 'create' | 'admin'>('events');
   const [locationPermission, setLocationPermission] = useState<'granted' | 'denied' | 'prompt' | 'requesting'>('prompt');
+  const [isAuthCallback, setIsAuthCallback] = useState(() => window.location.pathname === '/auth/callback');
   const [deepLinkEventId, setDeepLinkEventId] = useState<string | null>(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('event');
@@ -78,8 +79,9 @@ function App() {
     );
   };
 
-  const handleAuthSuccess = (userData: User) => {
-    setUser(userData);
+  const handleAuthSuccess = (userData: User | null) => {
+    setIsAuthCallback(false);
+    if (userData) setUser(userData);
   };
 
   const handleUpgrade = async () => {
@@ -155,7 +157,6 @@ function App() {
     };
   }, []);
 
-  const isAuthCallback = window.location.pathname === '/auth/callback';
   if (isAuthCallback) {
     return (
       <>
