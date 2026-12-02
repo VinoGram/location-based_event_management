@@ -123,10 +123,11 @@ export default function CreateEvent() {
         async (position) => {
           const { latitude, longitude } = position.coords;
           try {
-            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=16`);
+            const res = await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${longitude},${latitude}.json?access_token=${MAPBOX_TOKEN}&limit=1`);
             const data = await res.json();
-            const name = data.address?.amenity || data.address?.road || data.display_name.split(',')[0];
-            const address = data.display_name;
+            const feature = data.features?.[0];
+            const name = feature?.text || 'Current Location';
+            const address = feature?.place_name || `${latitude}, ${longitude}`;
             setFormData(prev => ({ ...prev, location: { name, address, latitude, longitude } }));
             setAddressInput(address);
           } catch {
@@ -144,17 +145,19 @@ export default function CreateEvent() {
     }
   };
 
+  const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
+
   const searchLocations = async (query: string) => {
     if (query.length < 3) { setLocationSuggestions([]); setShowSuggestions(false); return; }
     setLocationLoading(true);
     try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=6&addressdetails=1&q=${encodeURIComponent(query)}`);
+      const res = await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?access_token=${MAPBOX_TOKEN}&limit=6&types=place,address,poi`);
       const data = await res.json();
-      const suggestions = data.map((item: any) => ({
-        name: item.display_name.split(',')[0].trim(),
-        address: item.display_name,
-        latitude: parseFloat(item.lat),
-        longitude: parseFloat(item.lon),
+      const suggestions = (data.features || []).map((f: any) => ({
+        name: f.text,
+        address: f.place_name,
+        latitude: f.center[1],
+        longitude: f.center[0],
       }));
       setLocationSuggestions(suggestions);
       setShowSuggestions(suggestions.length > 0);
