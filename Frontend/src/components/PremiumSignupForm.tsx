@@ -113,8 +113,8 @@ export function PremiumSignupForm({ onAuthSuccess, currency }: PremiumSignupForm
 
         <button
           onClick={() => {
-            sessionStorage.setItem('token', userData.token);
-            sessionStorage.setItem('user', JSON.stringify(userData.user));
+            localStorage.setItem('token', userData.token);
+            localStorage.setItem('user', JSON.stringify(userData.user));
             onAuthSuccess(userData.user);
             toast.success('Account created! You can upgrade to premium later.');
           }}

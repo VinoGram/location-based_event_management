@@ -20,8 +20,8 @@ export function AuthCallback({ onAuthSuccess }: AuthCallbackProps) {
 
     try {
       const user = JSON.parse(decodeURIComponent(userParam));
-      sessionStorage.setItem('token', token);
-      sessionStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(user));
       onAuthSuccess(user);
       if (typeof window.gtag === 'function') {
         window.gtag('event', 'login', { method: 'Google' });

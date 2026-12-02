@@ -2,7 +2,7 @@ import { API_URL } from '../config';
 
 export class RecommendationService {
   static async trackInteraction(eventId: string | number, type: 'click' | 'save' | 'share' | 'purchase' | 'dismiss', metadata?: any) {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token || !eventId) return;
     try {
       await fetch(`${API_URL}/api/interactions/track`, {
@@ -17,7 +17,7 @@ export class RecommendationService {
   }
 
   static async getPersonalizedRecommendations(limit = 10) {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return [];
 
     try {
@@ -62,7 +62,7 @@ export class RecommendationService {
       const event = await response.json();
 
       // Score by: same category (required) + proximity if coords exist
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const params = new URLSearchParams({ category: event.category });
 
       // Use event's own coords as the search centre so nearby same-category events surface

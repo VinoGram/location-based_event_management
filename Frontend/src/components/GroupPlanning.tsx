@@ -20,7 +20,7 @@ export default function GroupPlanning() {
   }, []);
 
   const fetchUserGroups = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) { setLoading(false); return; }
     try {
       const response = await fetch(`${API_URL}/api/groups/my-groups`, {
@@ -33,7 +33,7 @@ export default function GroupPlanning() {
   };
 
   const fetchAvailableGroups = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
     try {
       const response = await fetch(`${API_URL}/api/groups/available`, {
@@ -44,7 +44,7 @@ export default function GroupPlanning() {
   };
 
   const handleCreateGroup = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) { toast.error('Please log in to create a group'); return; }
     if (!newGroupName.trim()) { toast.error('Please enter a group name'); return; }
     try {
@@ -68,7 +68,7 @@ export default function GroupPlanning() {
   };
 
   const handleJoinGroup = async (groupId: string) => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
     try {
       const response = await fetch(`${API_URL}/api/groups/${groupId}/join`, {
@@ -87,7 +87,7 @@ export default function GroupPlanning() {
   };
 
   const handleShowMembers = async (groupId: string, groupName: string) => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
     try {
       const response = await fetch(`${API_URL}/api/groups/${groupId}/members`, {
@@ -102,7 +102,7 @@ export default function GroupPlanning() {
 
   const handleDeleteGroup = async (groupId: string, groupName: string) => {
     if (!confirm(`Delete "${groupName}"? This will remove all messages and members permanently.`)) return;
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
     try {
       const response = await fetch(`${API_URL}/api/groups/${groupId}`, {

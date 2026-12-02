@@ -41,8 +41,8 @@ export default function AuthForm({ onAuthSuccess }: AuthFormProps) {
       const data = await response.json();
 
       if (response.ok) {
-        sessionStorage.setItem('token', data.token);
-        sessionStorage.setItem('user', JSON.stringify(data.user));
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
         onAuthSuccess(data.user);
         toast.success(isLogin ? 'Welcome back!' : 'Account created successfully!');
       } else {

@@ -19,7 +19,7 @@ export function PaymentModal({ isOpen, onClose, event, amount, currency, onSucce
   const handlePayment = async () => {
     setLoading(true);
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       
       // Initialize payment
       const response = await fetch(`${API_URL}/api/payments/initialize`, {

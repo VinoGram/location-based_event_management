@@ -16,8 +16,8 @@ export class AuthService {
       const userParam = params.get('user');
       if (token && userParam) {
         const user = JSON.parse(decodeURIComponent(userParam));
-        sessionStorage.setItem('token', token);
-        sessionStorage.setItem('user', JSON.stringify(user));
+        localStorage.setItem('token', token);
+        localStorage.setItem('user', JSON.stringify(user));
         return { user, error: null };
       }
       return { user: null, error: { message: 'No auth data in callback' } };
@@ -27,14 +27,14 @@ export class AuthService {
   }
 
   static async signOut() {
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('user');
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
     return { error: null };
   }
 
   static async getCurrentUser() {
-    const token = sessionStorage.getItem('token');
-    const user = sessionStorage.getItem('user');
+    const token = localStorage.getItem('token');
+    const user = localStorage.getItem('user');
     if (token && user) return JSON.parse(user);
     return null;
   }

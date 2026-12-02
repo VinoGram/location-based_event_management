@@ -39,7 +39,7 @@ export default function UserProfile({ user, onLogout }: UserProfileProps) {
 
   const fetchProfile = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       if (!token) {
         setLoading(false);
         return;
@@ -152,7 +152,7 @@ export default function UserProfile({ user, onLogout }: UserProfileProps) {
     setIsSubmitting(true);
 
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       
       if (avatarFile) {
         const formDataWithAvatar = new FormData();
@@ -335,7 +335,7 @@ function ProfileView({
 
   useEffect(() => {
     const fetchSaved = async () => {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       if (!token) { setSavedLoading(false); return; }
       try {
         const res = await fetch(`${API_URL}/api/events/user/saved`, {
@@ -347,7 +347,7 @@ function ProfileView({
     };
 
     const fetchMyEvents = async () => {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       if (!token) { setMyEventsLoading(false); return; }
       try {
         const res = await fetch(`${API_URL}/api/events/user/my-events`, {
@@ -366,7 +366,7 @@ function ProfileView({
     setNotificationPrefs(prev => ({ ...prev, [key]: value }));
     
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       await fetch(`${API_URL}/api/users/profile`, {
         method: 'PUT',
         headers: {
@@ -503,7 +503,7 @@ function ProfileView({
                     if (!confirm('Delete this event? This cannot be undone.')) return;
                     setDeletingEventId(ev.id);
                     try {
-                      const token = sessionStorage.getItem('token');
+                      const token = localStorage.getItem('token');
                       const res = await fetch(`${API_URL}/api/events/user/my-events/${ev.id}`, {
                         method: 'DELETE',
                         headers: { 'Authorization': `Bearer ${token}` }

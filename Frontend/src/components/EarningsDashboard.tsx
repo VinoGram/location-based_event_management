@@ -34,7 +34,7 @@ export default function EarningsDashboard() {
 
   const fetchEarningsData = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const response = await fetch(`${API_URL}/api/earnings`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });

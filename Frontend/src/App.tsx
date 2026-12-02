@@ -83,7 +83,7 @@ function App() {
   };
 
   const handleUpgrade = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     try {
       const response = await fetch(`${API_URL}/api/users/profile`, {
         headers: { 'Authorization': `Bearer ${token}` }
@@ -91,7 +91,7 @@ function App() {
       if (response.ok) {
         const userData = await response.json();
         setUser(userData);
-        sessionStorage.setItem('user', JSON.stringify(userData));
+        localStorage.setItem('user', JSON.stringify(userData));
         setCurrentView('events');
       }
     } catch (error) {
@@ -100,15 +100,15 @@ function App() {
   };
 
   const handleLogout = () => {
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('user');
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
     setUser(null);
     setCurrentView('events');
   };
 
   useEffect(() => {
-    const token = sessionStorage.getItem('token');
-    const savedUser = sessionStorage.getItem('user');
+    const token = localStorage.getItem('token');
+    const savedUser = localStorage.getItem('user');
 
     if (token && savedUser) {
       // Show cached user immediately, then refresh in background
@@ -120,11 +120,11 @@ function App() {
           return res.json().then(profileData => {
             const merged = { ...JSON.parse(savedUser), ...profileData };
             setUser(merged);
-            sessionStorage.setItem('user', JSON.stringify(merged));
+            localStorage.setItem('user', JSON.stringify(merged));
           });
         } else if (res.status === 401) {
-          sessionStorage.removeItem('token');
-          sessionStorage.removeItem('user');
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
           setUser(null);
         }
       }).catch(() => {});

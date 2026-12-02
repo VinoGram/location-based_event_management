@@ -3,8 +3,8 @@ export const resetAuth = () => {
   // Clear all possible token storage locations
   localStorage.removeItem('token');
   localStorage.removeItem('user');
-  sessionStorage.removeItem('token');
-  sessionStorage.removeItem('user');
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
   
   // Clear any other auth-related data
   localStorage.removeItem('adminToken');
@@ -18,8 +18,8 @@ export const resetAuth = () => {
 
 // Check if user has valid authentication
 export const checkAuthStatus = () => {
-  const token = sessionStorage.getItem('token');
-  const user = sessionStorage.getItem('user');
+  const token = localStorage.getItem('token');
+  const user = localStorage.getItem('user');
   
   return {
     hasToken: !!token,

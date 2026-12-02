@@ -13,8 +13,8 @@ export const AuthChecker = () => {
   });
 
   useEffect(() => {
-    const token = sessionStorage.getItem('token');
-    const user = sessionStorage.getItem('user');
+    const token = localStorage.getItem('token');
+    const user = localStorage.getItem('user');
     
     setAuthStatus({
       hasToken: !!token,
@@ -33,8 +33,8 @@ export const AuthChecker = () => {
     setAuthStatus({
       hasToken: status.hasToken,
       hasUser: status.hasUser,
-      token: sessionStorage.getItem('token')?.substring(0, 20) + '...' || 'None',
-      user: status.hasUser ? JSON.parse(sessionStorage.getItem('user') || '{}') : null
+      token: localStorage.getItem('token')?.substring(0, 20) + '...' || 'None',
+      user: status.hasUser ? JSON.parse(localStorage.getItem('user') || '{}') : null
     });
   };
 

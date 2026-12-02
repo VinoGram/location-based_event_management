@@ -35,7 +35,7 @@ export default function EventAnalytics() {
   }, []);
 
   const fetchAnalytics = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
 
     try {

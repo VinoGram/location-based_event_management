@@ -39,7 +39,7 @@ const OrganizerEarningsDashboard: React.FC = () => {
 
   const fetchEarningsData = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       if (!token) return;
 
       const res = await fetch(`${API_URL}/api/organizer/earnings`, {
@@ -61,7 +61,7 @@ const OrganizerEarningsDashboard: React.FC = () => {
 
   const fetchPayoutsData = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       if (!token) return;
 
       const res = await fetch(`${API_URL}/api/organizer/payouts`, {

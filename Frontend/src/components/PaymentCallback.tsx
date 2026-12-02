@@ -16,7 +16,7 @@ export function PaymentCallback() {
           return;
         }
 
-        const token = sessionStorage.getItem('token');
+        const token = localStorage.getItem('token');
         const response = await fetch(`${API_URL}/api/payments/verify`, {
           method: 'POST',
           headers: {

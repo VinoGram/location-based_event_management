@@ -1,32 +1,32 @@
 // Centralized token storage utility
 export const tokenStorage = {
   getToken: (): string | null => {
-    return sessionStorage.getItem('token');
+    return localStorage.getItem('token');
   },
   
   setToken: (token: string): void => {
-    sessionStorage.setItem('token', token);
+    localStorage.setItem('token', token);
   },
   
   removeToken: (): void => {
-    sessionStorage.removeItem('token');
+    localStorage.removeItem('token');
   },
   
   getUser: (): any | null => {
-    const user = sessionStorage.getItem('user');
+    const user = localStorage.getItem('user');
     return user ? JSON.parse(user) : null;
   },
   
   setUser: (user: any): void => {
-    sessionStorage.setItem('user', JSON.stringify(user));
+    localStorage.setItem('user', JSON.stringify(user));
   },
   
   removeUser: (): void => {
-    sessionStorage.removeItem('user');
+    localStorage.removeItem('user');
   },
   
   clearAll: (): void => {
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('user');
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
   }
 };

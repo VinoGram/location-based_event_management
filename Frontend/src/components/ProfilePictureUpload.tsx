@@ -18,7 +18,7 @@ const ProfilePictureUpload: React.FC<ProfilePictureUploadProps> = ({ currentImag
     try {
       const imageUrl = await uploadToCloudinary(file);
       
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       if (token) {
         const res = await fetch(`${API_URL}/api/users/profile`, {
           method: 'PUT',

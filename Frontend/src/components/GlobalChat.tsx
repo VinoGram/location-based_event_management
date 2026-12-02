@@ -12,7 +12,7 @@ export default function GlobalChat() {
   const seenIds = useRef<Set<string>>(new Set());
 
   const getUser = () => {
-    const stored = JSON.parse(sessionStorage.getItem('user') || '{}');
+    const stored = JSON.parse(localStorage.getItem('user') || '{}');
     const first = stored.firstName || stored.first_name || '';
     const last = stored.lastName || stored.last_name || '';
     return {
@@ -23,7 +23,7 @@ export default function GlobalChat() {
   };
 
   useEffect(() => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
     fetch(`${API_URL}/api/chat/global/messages`, {
       headers: { Authorization: `Bearer ${token}` }
@@ -76,7 +76,7 @@ export default function GlobalChat() {
 
   const sendMessage = () => {
     if (!newMessage.trim() || !isConnected || !socketRef.current) return;
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     const { name, avatar } = getUser();
     socketRef.current.emit('send-global-message', {
       message: newMessage.trim(),

@@ -256,7 +256,7 @@ export default function EventDiscovery({ userLocation, currency, deepLinkEventId
       params.append('priceMin', filters.priceRange.min.toString());
       params.append('priceMax', filters.priceRange.max.toString());
 
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const response = await fetch(`${API_URL}/api/events/nearby?${params}`, {
         headers: token ? { 'Authorization': `Bearer ${token}` } : {}
       });
@@ -292,7 +292,7 @@ export default function EventDiscovery({ userLocation, currency, deepLinkEventId
   };
 
   const fetchSavedEvents = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) {
       setSavedEvents([]);
       return;
@@ -306,8 +306,8 @@ export default function EventDiscovery({ userLocation, currency, deepLinkEventId
         const data = await response.json();
         setSavedEvents(data);
       } else if (response.status === 401) {
-        sessionStorage.removeItem('token');
-        sessionStorage.removeItem('user');
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
         setSavedEvents([]);
       }
     } catch (error) {
@@ -320,7 +320,7 @@ export default function EventDiscovery({ userLocation, currency, deepLinkEventId
       toast.error("Invalid event ID");
       return;
     }
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) {
       toast.error("Please log in to RSVP");
       return;
@@ -358,7 +358,7 @@ export default function EventDiscovery({ userLocation, currency, deepLinkEventId
   };
 
   const handleRating = async (eventId: string, rating: number) => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) {
       toast.error("Please log in to rate");
       return;
@@ -387,7 +387,7 @@ export default function EventDiscovery({ userLocation, currency, deepLinkEventId
   };
 
   const handleComment = async (eventId: string, comment: string) => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) {
       toast.error("Please log in to comment");
       return;
@@ -1160,7 +1160,7 @@ function PremiumEventCard({ event, onRSVP, onRate, onComment, currency, userCurr
   }, [event._id, event.id]);
 
   const checkIfSaved = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) {
       setIsSaved(false);
       return;
@@ -1176,8 +1176,8 @@ function PremiumEventCard({ event, onRSVP, onRate, onComment, currency, userCurr
         const isEventSaved = savedEvents.some((e: any) => (e._id || e.id) === eventId);
         setIsSaved(isEventSaved);
       } else if (response.status === 401) {
-        sessionStorage.removeItem('token');
-        sessionStorage.removeItem('user');
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
         setIsSaved(false);
       }
     } catch (error) {
@@ -1298,7 +1298,7 @@ function PremiumEventCard({ event, onRSVP, onRate, onComment, currency, userCurr
     RecommendationService.trackInteraction(event._id, 'share');
     
     if (userGroups.length === 0) {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       if (token) {
         try {
           const response = await fetch(`${API_URL}/api/groups/my-groups`, {
@@ -1308,8 +1308,8 @@ function PremiumEventCard({ event, onRSVP, onRate, onComment, currency, userCurr
             const groups = await response.json();
             setUserGroups(groups);
           } else if (response.status === 401) {
-            sessionStorage.removeItem('token');
-            sessionStorage.removeItem('user');
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
             setUserGroups([]);
           }
         } catch (error) {
@@ -1322,7 +1322,7 @@ function PremiumEventCard({ event, onRSVP, onRate, onComment, currency, userCurr
   };
 
   const shareEventToGroup = async (groupId: string) => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
 
     try {
@@ -1348,7 +1348,7 @@ function PremiumEventCard({ event, onRSVP, onRate, onComment, currency, userCurr
   };
 
   const handleSaveEvent = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) {
       toast.error('Please log in to save events');
       return;
@@ -1385,7 +1385,7 @@ function PremiumEventCard({ event, onRSVP, onRate, onComment, currency, userCurr
       return;
     }
 
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
 
     try {
@@ -1507,7 +1507,7 @@ function PremiumEventCard({ event, onRSVP, onRate, onComment, currency, userCurr
                   if (!showAnalytics && !analyticsData) {
                     setAnalyticsLoading(true);
                     try {
-                      const token = sessionStorage.getItem('token');
+                      const token = localStorage.getItem('token');
                       const res = await fetch(`${API_URL}/api/events/${event.id || event._id}/analytics`, {
                         headers: { 'Authorization': `Bearer ${token}` }
                       });

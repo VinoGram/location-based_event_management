@@ -25,7 +25,7 @@ export default function GroupChat({ groupId, groupName, onClose }: GroupChatProp
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const getCurrentUser = () => {
-    const stored = JSON.parse(sessionStorage.getItem('user') || '{}');
+    const stored = JSON.parse(localStorage.getItem('user') || '{}');
     const first = stored.firstName || stored.first_name || '';
     const last = stored.lastName || stored.last_name || '';
     return {
@@ -46,7 +46,7 @@ export default function GroupChat({ groupId, groupName, onClose }: GroupChatProp
   }, [messages]);
 
   const fetchMemberCount = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
     try {
       const res = await fetch(`${API_URL}/api/groups/${groupId}/members`, {
@@ -60,7 +60,7 @@ export default function GroupChat({ groupId, groupName, onClose }: GroupChatProp
   };
 
   const fetchMessages = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
     try {
       const res = await fetch(`${API_URL}/api/groups/${groupId}/messages`, {
@@ -73,7 +73,7 @@ export default function GroupChat({ groupId, groupName, onClose }: GroupChatProp
   const sendMessage = async () => {
     if (!newMessage.trim() || loading) return;
     setLoading(true);
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     try {
       const res = await fetch(`${API_URL}/api/groups/${groupId}/messages`, {
         method: 'POST',

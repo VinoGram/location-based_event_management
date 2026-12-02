@@ -48,7 +48,7 @@ export default function PremiumSubscription({ user, onUpgrade }: PremiumSubscrip
   const handleUpgrade = async () => {
     setIsUpgrading(true);
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const response = await fetch(`${API_URL}/api/premium/upgrade`, {
         method: 'POST',
         headers: {

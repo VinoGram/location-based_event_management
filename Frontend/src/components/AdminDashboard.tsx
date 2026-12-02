@@ -57,7 +57,7 @@ export default function AdminDashboard() {
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [eventFilter, setEventFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
 
-  const getToken = () => sessionStorage.getItem('token');
+  const getToken = () => localStorage.getItem('token');
 
   useEffect(() => {
     fetchAnalytics();

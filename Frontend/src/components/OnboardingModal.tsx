@@ -24,7 +24,7 @@ export default function OnboardingModal({ isOpen, onComplete }: OnboardingModalP
   };
 
   const handleComplete = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
 
     try {

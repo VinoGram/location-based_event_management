@@ -8,7 +8,7 @@ export function useEngagement() {
     value?: any, 
     duration?: number
   ) => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
 
     try {
@@ -43,7 +43,7 @@ export function useEngagement() {
   }, [trackEngagement]);
 
   const sendFeedback = useCallback(async (eventId: string, action: string, score: number) => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
 
     try {

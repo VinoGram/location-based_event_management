@@ -27,7 +27,7 @@ export default function MyTicketsModal({ onClose }: MyTicketsModalProps) {
   }, []);
 
   const fetchMyTickets = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) {
       toast.error('Please log in to view tickets');
       return;

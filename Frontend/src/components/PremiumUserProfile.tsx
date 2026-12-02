@@ -67,7 +67,7 @@ export default function PremiumUserProfile({ user, onLogout }: PremiumUserProfil
 
   const fetchProfile = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const response = await fetch(`${API_URL}/api/users/profile`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -88,7 +88,7 @@ export default function PremiumUserProfile({ user, onLogout }: PremiumUserProfil
 
   const fetchStats = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const response = await fetch(`${API_URL}/api/users/stats`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -131,7 +131,7 @@ export default function PremiumUserProfile({ user, onLogout }: PremiumUserProfil
     e.preventDefault();
     setLoading(true);
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const response = await fetch(`${API_URL}/api/users/profile`, {
         method: 'PUT',
         headers: {
@@ -209,7 +209,7 @@ export default function PremiumUserProfile({ user, onLogout }: PremiumUserProfil
       const uploadData = new FormData();
       uploadData.append('avatar', compressedFile);
 
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const response = await fetch(`${API_URL}/api/users/profile`, {
         method: 'PUT',
         headers: {

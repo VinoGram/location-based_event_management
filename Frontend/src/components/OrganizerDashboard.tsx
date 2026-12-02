@@ -49,7 +49,7 @@ export default function OrganizerDashboard() {
 
   const fetchEarningsData = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       if (!token) return;
 
       const res = await fetch(`${API_URL}/api/organizer/earnings`, {
@@ -71,7 +71,7 @@ export default function OrganizerDashboard() {
 
   const fetchPayoutsData = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       if (!token) return;
 
       const res = await fetch(`${API_URL}/api/organizer/payouts`, {

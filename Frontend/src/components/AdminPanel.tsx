@@ -41,7 +41,7 @@ export default function AdminPanel() {
   }, []);
 
   const fetchPendingEvents = async () => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
 
     try {
@@ -61,7 +61,7 @@ export default function AdminPanel() {
   };
 
   const handleEventAction = async (eventId: string, action: 'approve' | 'reject', reason?: string) => {
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     if (!token) return;
 
     try {

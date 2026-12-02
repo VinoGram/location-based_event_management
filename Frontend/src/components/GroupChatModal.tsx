@@ -38,7 +38,7 @@ export default function GroupChatModal({ onClose }: GroupChatModalProps) {
 
   useEffect(() => {
     // Get user info from stored user object (JWT payload does not contain name fields)
-    const storedUser = JSON.parse(sessionStorage.getItem('user') || '{}');
+    const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
     const firstName = storedUser.firstName || storedUser.first_name || '';
     const lastName = storedUser.lastName || storedUser.last_name || '';
     const resolvedName = (firstName || lastName)
@@ -108,8 +108,8 @@ export default function GroupChatModal({ onClose }: GroupChatModalProps) {
         return;
       }
       
-      const token = sessionStorage.getItem('token');
-      const user = JSON.parse(sessionStorage.getItem('user') || '{}');
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
       const avatar = user.avatarUrl || user.profile_picture || null;
       socketRef.current.emit('send-global-message', {
         user: userName || 'Anonymous',

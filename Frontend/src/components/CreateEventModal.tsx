@@ -162,7 +162,7 @@ export default function CreateEventModal({ onClose, onEventCreated }: CreateEven
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const token = sessionStorage.getItem('token');
+    const token = localStorage.getItem('token');
     
     if (!token) {
       toast.error('Please log in to create events');

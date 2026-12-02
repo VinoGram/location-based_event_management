@@ -45,7 +45,7 @@ export default function FreeUserProfile({ user, onLogout }: UserProfileProps) {
 
   const fetchProfile = async () => {
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const response = await fetch(`${API_URL}/api/users/profile`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -116,7 +116,7 @@ export default function FreeUserProfile({ user, onLogout }: UserProfileProps) {
     setLoading(true);
 
     try {
-      const token = sessionStorage.getItem('token');
+      const token = localStorage.getItem('token');
       const response = await fetch(`${API_URL}/api/users/profile`, {
         method: 'PUT',
         headers: {

@@ -183,7 +183,7 @@ export default function SettingsScreen({ user, onUpgrade, onLogout }: SettingsSc
   const [showTerms, setShowTerms] = useState(false);
   const [showCookies, setShowCookies] = useState(false);
 
-  const getToken = () => sessionStorage.getItem('token');
+  const getToken = () => localStorage.getItem('token');
 
   const handleChangePassword = async () => {
     const current = prompt('Enter your current password:');
@@ -434,7 +434,7 @@ export default function SettingsScreen({ user, onUpgrade, onLogout }: SettingsSc
                 onClick={async () => {
                   if (confirm('Are you sure? This cannot be undone.')) {
                     try {
-                      const token = sessionStorage.getItem('token');
+                      const token = localStorage.getItem('token');
                       const res = await fetch('/api/users/account', { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
                       if (res.ok) { toast.success('Account deleted'); onLogout(); }
                       else toast.error('Failed to delete account');
