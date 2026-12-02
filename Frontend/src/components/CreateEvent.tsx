@@ -116,6 +116,8 @@ export default function CreateEvent() {
     }
   };
 
+  const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
+
   const getCurrentLocation = () => {
     setLocationLoading(true);
     if (navigator.geolocation) {
@@ -129,7 +131,7 @@ export default function CreateEvent() {
             const name = feature?.text || 'Current Location';
             const address = feature?.place_name || `${latitude}, ${longitude}`;
             setFormData(prev => ({ ...prev, location: { name, address, latitude, longitude } }));
-            setAddressInput(address);
+            setAddressInput(name);
           } catch {
             setFormData(prev => ({ ...prev, location: { ...prev.location, latitude, longitude } }));
           }
@@ -144,8 +146,6 @@ export default function CreateEvent() {
       setLocationLoading(false);
     }
   };
-
-  const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 
   const searchLocations = async (query: string) => {
     if (query.length < 3) { setLocationSuggestions([]); setShowSuggestions(false); return; }
@@ -326,8 +326,11 @@ export default function CreateEvent() {
           )}
           {showMap && formData.location.latitude !== 0 && (
             <div style={{ marginTop: 12, borderRadius: 12, overflow: 'hidden', border: '1px solid rgba(221,170,82,0.15)' }}>
-              <iframe title="Event Location" width="100%" height="200" style={{ border: 0, display: 'block' }}
-                src={`https://www.openstreetmap.org/export/embed.html?bbox=${formData.location.longitude - 0.01},${formData.location.latitude - 0.01},${formData.location.longitude + 0.01},${formData.location.latitude + 0.01}&layer=mapnik&marker=${formData.location.latitude},${formData.location.longitude}`}
+              <img
+                alt="Event Location"
+                width="100%"
+                style={{ display: 'block', height: 200, objectFit: 'cover' }}
+                src={`https://api.mapbox.com/styles/v1/mapbox/dark-v11/static/pin-s+FB8B24(${formData.location.longitude},${formData.location.latitude})/${formData.location.longitude},${formData.location.latitude},14,0/600x200@2x?access_token=${MAPBOX_TOKEN}`}
               />
             </div>
           )}
