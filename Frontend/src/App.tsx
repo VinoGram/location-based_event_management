@@ -1,6 +1,6 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { useLiveUpdates } from './hooks/useLiveUpdates';
-import { Box, Flex, Button, Text, HStack, VStack, Alert, AlertIcon, AlertTitle, AlertDescription } from '@chakra-ui/react';
+import { Box, Flex, Button, Text, HStack } from '@chakra-ui/react';
 import { Toaster } from 'sonner';
 import Homepage from './components/Homepage';
 import { AuthCallback } from './components/AuthCallback';
@@ -61,16 +61,28 @@ function App() {
     }
   }, [deepLinkEventId]);
 
+  const getIPLocation = async () => {
+    try {
+      const res = await fetch('https://ipapi.co/json/');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.latitude && data.longitude) {
+        setUserLocation({ latitude: data.latitude, longitude: data.longitude });
+        setLocationPermission('granted');
+      }
+    } catch {}
+  };
+
   const requestLocation = () => {
-    if (!navigator.geolocation) { setLocationPermission('denied'); return; }
+    if (!navigator.geolocation) {
+      getIPLocation();
+      return;
+    }
     setLocationPermission('requesting');
-    // iOS needs enableHighAccuracy:true to actually prompt the user
-    // Use a longer timeout since iOS GPS can be slow
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setUserLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude });
         setLocationPermission('granted');
-        // Watch for position updates, clear any previous watcher
         if (watchIdRef.current !== null) navigator.geolocation.clearWatch(watchIdRef.current);
         watchIdRef.current = navigator.geolocation.watchPosition(
           (pos) => setUserLocation({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
@@ -78,21 +90,9 @@ function App() {
           { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 }
         );
       },
-      (err) => {
-        // PERMISSION_DENIED = 1, POSITION_UNAVAILABLE = 2, TIMEOUT = 3
-        // On iOS timeout, try once more with low accuracy before giving up
-        if (err.code === 3) {
-          navigator.geolocation.getCurrentPosition(
-            (position) => {
-              setUserLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude });
-              setLocationPermission('granted');
-            },
-            () => setLocationPermission('denied'),
-            { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 }
-          );
-        } else {
-          setLocationPermission('denied');
-        }
+      () => {
+        // GPS denied or unavailable — fall back to IP location silently
+        getIPLocation();
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
@@ -253,37 +253,6 @@ function App() {
         </Box>
       </Box>
 
-      {(locationPermission === 'denied' || locationPermission === 'requesting') && (
-        <Alert status="warning" bg="rgba(251,139,36,0.1)" borderBottom="1px" borderColor="rgba(251,139,36,0.3)">
-          <Box maxW="7xl" mx="auto" w="full" px={[3,4,8]}>
-            <Flex justify="space-between" align="center" gap={2} flexWrap="wrap" py={1}>
-              <HStack spacing={3}>
-                <AlertIcon color="#FB8B24" />
-                <VStack align="start" spacing={0}>
-                  <AlertTitle color="white" fontWeight="semibold" fontSize={['sm', 'md']}>
-                    {locationPermission === 'requesting' ? 'Waiting for permission...' : 'Location needed'}
-                  </AlertTitle>
-                  <AlertDescription color="whiteAlpha.700" fontSize="xs">
-                    {locationPermission === 'requesting'
-                      ? 'Please allow location access in your browser prompt'
-                      : 'Go to Settings → Safari → Location → Allow'}
-                  </AlertDescription>
-                </VStack>
-              </HStack>
-              {locationPermission === 'denied' && (
-                <Button onClick={requestLocation}
-                  size="sm"
-                  style={{ background: 'linear-gradient(90deg,#FB8B24,#DDAA52)', color: '#000', fontWeight: 700, borderRadius: 10 }}>
-                  Enable Location
-                </Button>
-              )}
-              {locationPermission === 'requesting' && (
-                <div style={{ width: 20, height: 20, borderRadius: '50%', border: '2px solid rgba(251,139,36,0.3)', borderTopColor: '#FB8B24', animation: 'spin 0.8s linear infinite' }} />
-              )}
-            </Flex>
-          </Box>
-        </Alert>
-      )}
 
       {/* Main content — add bottom padding on mobile for tab bar */}
       <Box as="main" maxW="7xl" mx="auto" px={[3, 4, 8]} py={[4, 6, 8]} pb={['80px', '80px', 8]}>
