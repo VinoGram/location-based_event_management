@@ -42,9 +42,8 @@ export default function CreateEventModal({ onClose, onEventCreated }: CreateEven
       let suggestions = data.map((item: any) => {
         const lat = parseFloat(item.lat);
         const lon = parseFloat(item.lon);
-        
         return {
-          name: query, // Use exact user input as location name
+          name: item.display_name.split(',')[0].trim(),
           address: item.display_name,
           latitude: lat,
           longitude: lon,

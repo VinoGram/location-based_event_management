@@ -48,6 +48,10 @@ export default function CreateEvent() {
   const [tagInput, setTagInput] = useState('');
   const [locationLoading, setLocationLoading] = useState(false);
   const [showMap, setShowMap] = useState(false);
+  const [locationSuggestions, setLocationSuggestions] = useState<any[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [addressInput, setAddressInput] = useState('');
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const categories = ["Music", "Sports", "Food", "Art", "Business", "Technology", "Health", "Education", "Other"];
@@ -116,57 +120,51 @@ export default function CreateEvent() {
     setLocationLoading(true);
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
-        (position) => {
+        async (position) => {
           const { latitude, longitude } = position.coords;
-          setFormData(prev => ({
-            ...prev,
-            location: { ...prev.location, latitude, longitude }
-          }));
+          try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=16`);
+            const data = await res.json();
+            const name = data.address?.amenity || data.address?.road || data.display_name.split(',')[0];
+            const address = data.display_name;
+            setFormData(prev => ({ ...prev, location: { name, address, latitude, longitude } }));
+            setAddressInput(address);
+          } catch {
+            setFormData(prev => ({ ...prev, location: { ...prev.location, latitude, longitude } }));
+          }
           setShowMap(true);
-          toast.success('Location captured successfully!');
+          toast.success('Location captured!');
           setLocationLoading(false);
         },
-        (error) => {
-          toast.error('Failed to get location. Please enable location access.');
-          setLocationLoading(false);
-        }
+        () => { toast.error('Failed to get location.'); setLocationLoading(false); }
       );
     } else {
-      toast.error('Geolocation is not supported by this browser.');
+      toast.error('Geolocation not supported.');
       setLocationLoading(false);
     }
   };
 
-  const geocodeAddress = async () => {
-    if (!formData.location.address) {
-      toast.error('Please enter an address first');
-      return;
-    }
+  const searchLocations = async (query: string) => {
+    if (query.length < 3) { setLocationSuggestions([]); setShowSuggestions(false); return; }
     setLocationLoading(true);
     try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(formData.location.address)}&limit=1`
-      );
-      const data = await response.json();
-      if (!data || data.length === 0) {
-        toast.error('Address not found. Try a more specific address.');
-        return;
-      }
-      const { lat, lon, display_name } = data[0];
-      const latitude = parseFloat(lat);
-      const longitude = parseFloat(lon);
-      const venueName = formData.location.name || display_name.split(',')[0];
-      setFormData(prev => ({
-        ...prev,
-        location: { name: venueName, address: formData.location.address, latitude, longitude }
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=6&addressdetails=1&q=${encodeURIComponent(query)}`);
+      const data = await res.json();
+      const suggestions = data.map((item: any) => ({
+        name: item.display_name.split(',')[0].trim(),
+        address: item.display_name,
+        latitude: parseFloat(item.lat),
+        longitude: parseFloat(item.lon),
       }));
-      setShowMap(true);
-      toast.success('Location found!');
-    } catch (error) {
-      toast.error('Failed to locate address. Please try again.');
-    } finally {
-      setLocationLoading(false);
-    }
+      setLocationSuggestions(suggestions);
+      setShowSuggestions(suggestions.length > 0);
+    } catch {}
+    finally { setLocationLoading(false); }
+  };
+
+  const geocodeAddress = async () => {
+    if (!addressInput) { toast.error('Please enter an address first'); return; }
+    searchLocations(addressInput);
   };
 
   return (
@@ -263,59 +261,83 @@ export default function CreateEvent() {
         <div style={S.card}>
           <label style={{ ...S.label, marginBottom: 16 }}><IcoMapPin /> Location</label>
           <div style={{ marginBottom: 12 }}>
-            <input style={S.input} type="text" required placeholder="Venue name"
+            <input style={S.input} type="text" required placeholder="Venue name (e.g. Eko Hotel)"
               value={formData.location.name}
               onChange={e => setFormData(p => ({ ...p, location: { ...p.location, name: e.target.value } }))}
               onFocus={e => (e.target.style.borderColor = '#FB8B24')}
               onBlur={e => (e.target.style.borderColor = 'rgba(221,170,82,0.18)')}
             />
           </div>
-          <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-            <input style={{ ...S.input, flex: 1 }} type="text" required placeholder="Full address"
-              value={formData.location.address}
-              onChange={e => setFormData(p => ({ ...p, location: { ...p.location, address: e.target.value } }))}
-              onFocus={e => (e.target.style.borderColor = '#FB8B24')}
-              onBlur={e => (e.target.style.borderColor = 'rgba(221,170,82,0.18)')}
-            />
-            <button type="button" onClick={geocodeAddress} disabled={locationLoading} style={{
-              display: 'flex', alignItems: 'center', gap: 6, padding: '12px 18px',
-              background: 'rgba(59,130,246,0.15)', border: '1px solid rgba(59,130,246,0.35)',
-              borderRadius: 12, color: '#60a5fa', fontWeight: 600, fontSize: 13, cursor: 'pointer',
-              whiteSpace: 'nowrap', transition: 'all 0.2s', flexShrink: 0,
-            }}
-              onMouseEnter={e => (e.currentTarget.style.background = 'rgba(59,130,246,0.25)')}
-              onMouseLeave={e => (e.currentTarget.style.background = 'rgba(59,130,246,0.15)')}
-            >
-              <IcoSearch />{locationLoading ? 'Finding...' : 'Find'}
-            </button>
+          <div style={{ position: 'relative', marginBottom: 12 }}>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <input style={{ ...S.input, flex: 1 }} type="text" required placeholder="Type address to search..."
+                value={addressInput}
+                onChange={e => {
+                  setAddressInput(e.target.value);
+                  if (debounceRef.current) clearTimeout(debounceRef.current);
+                  debounceRef.current = setTimeout(() => searchLocations(e.target.value), 400);
+                }}
+                onFocus={e => { e.target.style.borderColor = '#FB8B24'; if (locationSuggestions.length) setShowSuggestions(true); }}
+                onBlur={e => { e.target.style.borderColor = 'rgba(221,170,82,0.18)'; setTimeout(() => setShowSuggestions(false), 200); }}
+              />
+              <button type="button" onClick={geocodeAddress} disabled={locationLoading} style={{
+                display: 'flex', alignItems: 'center', gap: 6, padding: '12px 18px',
+                background: 'rgba(59,130,246,0.15)', border: '1px solid rgba(59,130,246,0.35)',
+                borderRadius: 12, color: '#60a5fa', fontWeight: 600, fontSize: 13, cursor: 'pointer',
+                whiteSpace: 'nowrap', flexShrink: 0,
+              }}>
+                <IcoSearch />{locationLoading ? 'Searching...' : 'Search'}
+              </button>
+            </div>
+            {showSuggestions && locationSuggestions.length > 0 && (
+              <div style={{
+                position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 50,
+                background: '#1a1a1a', border: '1px solid rgba(221,170,82,0.25)',
+                borderRadius: 12, marginTop: 4, overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.5)'
+              }}>
+                {locationSuggestions.map((s, i) => (
+                  <button key={i} type="button" onMouseDown={() => {
+                    setFormData(p => ({ ...p, location: { name: s.name, address: s.address, latitude: s.latitude, longitude: s.longitude } }));
+                    setAddressInput(s.address);
+                    setShowSuggestions(false);
+                    setShowMap(true);
+                    toast.success('Location selected!');
+                  }} style={{
+                    width: '100%', textAlign: 'left', padding: '10px 14px', background: 'none',
+                    border: 'none', borderBottom: '1px solid rgba(255,255,255,0.05)', cursor: 'pointer',
+                    color: '#fff',
+                  }}
+                    onMouseEnter={e => (e.currentTarget.style.background = 'rgba(251,139,36,0.1)')}
+                    onMouseLeave={e => (e.currentTarget.style.background = 'none')}
+                  >
+                    <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 2 }}>{s.name}</div>
+                    <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.address}</div>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={getCurrentLocation} disabled={locationLoading} style={{
               flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
               padding: '12px 18px', background: 'rgba(251,139,36,0.12)', border: '1px solid rgba(251,139,36,0.3)',
-              borderRadius: 12, color: '#FB8B24', fontWeight: 600, fontSize: 13, cursor: 'pointer', transition: 'all 0.2s',
-            }}
-              onMouseEnter={e => (e.currentTarget.style.background = 'rgba(251,139,36,0.22)')}
-              onMouseLeave={e => (e.currentTarget.style.background = 'rgba(251,139,36,0.12)')}
-            >
+              borderRadius: 12, color: '#FB8B24', fontWeight: 600, fontSize: 13, cursor: 'pointer',
+            }}>
               <IcoLocate />{locationLoading ? 'Getting location...' : 'Use Current Location'}
             </button>
             {(formData.location.latitude !== 0 || formData.location.longitude !== 0) && (
               <button type="button" onClick={() => setShowMap(!showMap)} style={{
                 display: 'flex', alignItems: 'center', gap: 6, padding: '12px 18px',
                 background: 'rgba(139,92,246,0.12)', border: '1px solid rgba(139,92,246,0.3)',
-                borderRadius: 12, color: '#a78bfa', fontWeight: 600, fontSize: 13, cursor: 'pointer', transition: 'all 0.2s',
-              }}
-                onMouseEnter={e => (e.currentTarget.style.background = 'rgba(139,92,246,0.22)')}
-                onMouseLeave={e => (e.currentTarget.style.background = 'rgba(139,92,246,0.12)')}
-              >
+                borderRadius: 12, color: '#a78bfa', fontWeight: 600, fontSize: 13, cursor: 'pointer',
+              }}>
                 <IcoMap />{showMap ? 'Hide Map' : 'Show Map'}
               </button>
             )}
           </div>
-          {(formData.location.latitude !== 0 || formData.location.longitude !== 0) && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 10, color: 'rgba(255,255,255,0.35)', fontSize: 12 }}>
-              <IcoMapPin />{formData.location.latitude.toFixed(5)}, {formData.location.longitude.toFixed(5)}
+          {formData.location.latitude !== 0 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 10, color: '#4ade80', fontSize: 12 }}>
+              <IcoMapPin /> Location pinned: {formData.location.name}
             </div>
           )}
           {showMap && formData.location.latitude !== 0 && (
