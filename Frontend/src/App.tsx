@@ -150,27 +150,9 @@ function App() {
       }).catch(() => {});
     }
 
-    // Check permission state first — avoids silent denial on iOS
-    if (navigator.permissions) {
-      navigator.permissions.query({ name: 'geolocation' }).then(result => {
-        if (result.state === 'granted') {
-          requestLocation();
-        } else if (result.state === 'prompt') {
-          requestLocation();
-        } else {
-          setLocationPermission('denied');
-        }
-        result.onchange = () => {
-          if (result.state === 'granted') requestLocation();
-          else if (result.state === 'denied') setLocationPermission('denied');
-        };
-      }).catch(() => {
-        // Permissions API not supported (iOS Safari < 16) — just try directly
-        requestLocation();
-      });
-    } else {
-      requestLocation();
-    }
+    // Check permission state first — iOS Safari doesn't support permissions.query
+    // so we just call directly; the header fix handles the prompt
+    requestLocation();
 
     // Defer currency detection — not needed for initial render
     setTimeout(() => {
