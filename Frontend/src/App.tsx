@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { useLiveUpdates } from './hooks/useLiveUpdates';
 import { Box, Flex, Button, Text, HStack, VStack, Alert, AlertIcon, AlertTitle, AlertDescription } from '@chakra-ui/react';
 import { Toaster } from 'sonner';
@@ -41,6 +41,7 @@ function App() {
   const [userLocation, setUserLocation] = useState<{latitude: number, longitude: number} | null>(null);
   const [currentView, setCurrentView] = useState<'events' | 'profile' | 'premium' | 'settings' | 'create' | 'admin'>('events');
   const [locationPermission, setLocationPermission] = useState<'granted' | 'denied' | 'prompt' | 'requesting'>('prompt');
+  const watchIdRef = React.useRef<number | null>(null);
   const [isAuthCallback, setIsAuthCallback] = useState(() => window.location.pathname === '/auth/callback');
   const [deepLinkEventId, setDeepLinkEventId] = useState<string | null>(() => {
     const params = new URLSearchParams(window.location.search);
@@ -63,19 +64,37 @@ function App() {
   const requestLocation = () => {
     if (!navigator.geolocation) { setLocationPermission('denied'); return; }
     setLocationPermission('requesting');
+    // iOS needs enableHighAccuracy:true to actually prompt the user
+    // Use a longer timeout since iOS GPS can be slow
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setUserLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude });
         setLocationPermission('granted');
-        // Start watching only after initial permission is granted
-        navigator.geolocation.watchPosition(
+        // Watch for position updates, clear any previous watcher
+        if (watchIdRef.current !== null) navigator.geolocation.clearWatch(watchIdRef.current);
+        watchIdRef.current = navigator.geolocation.watchPosition(
           (pos) => setUserLocation({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
           () => {},
-          { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
+          { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 }
         );
       },
-      () => setLocationPermission('denied'),
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+      (err) => {
+        // PERMISSION_DENIED = 1, POSITION_UNAVAILABLE = 2, TIMEOUT = 3
+        // On iOS timeout, try once more with low accuracy before giving up
+        if (err.code === 3) {
+          navigator.geolocation.getCurrentPosition(
+            (position) => {
+              setUserLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+              setLocationPermission('granted');
+            },
+            () => setLocationPermission('denied'),
+            { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 }
+          );
+        } else {
+          setLocationPermission('denied');
+        }
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   };
 
@@ -113,7 +132,6 @@ function App() {
     const savedUser = localStorage.getItem('user');
 
     if (token && savedUser) {
-      // Show cached user immediately, then refresh in background
       setUser(JSON.parse(savedUser));
       fetch(`${API_URL}/api/users/profile`, {
         headers: { 'Authorization': `Bearer ${token}` }
@@ -132,7 +150,27 @@ function App() {
       }).catch(() => {});
     }
 
-    requestLocation();
+    // Check permission state first — avoids silent denial on iOS
+    if (navigator.permissions) {
+      navigator.permissions.query({ name: 'geolocation' }).then(result => {
+        if (result.state === 'granted') {
+          requestLocation();
+        } else if (result.state === 'prompt') {
+          requestLocation();
+        } else {
+          setLocationPermission('denied');
+        }
+        result.onchange = () => {
+          if (result.state === 'granted') requestLocation();
+          else if (result.state === 'denied') setLocationPermission('denied');
+        };
+      }).catch(() => {
+        // Permissions API not supported (iOS Safari < 16) — just try directly
+        requestLocation();
+      });
+    } else {
+      requestLocation();
+    }
 
     // Defer currency detection — not needed for initial render
     setTimeout(() => {
@@ -246,7 +284,7 @@ function App() {
                   <AlertDescription color="whiteAlpha.700" fontSize="xs">
                     {locationPermission === 'requesting'
                       ? 'Please allow location access in your browser prompt'
-                      : 'Enable location to find events near you'}
+                      : 'Go to Settings → Safari → Location → Allow'}
                   </AlertDescription>
                 </VStack>
               </HStack>
