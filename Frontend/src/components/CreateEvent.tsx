@@ -22,6 +22,8 @@ const IcoX = () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" s
 const IcoUpload = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>;
 const IcoMap = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>;
 
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN as string;
+
 const S = {
   wrap: { maxWidth: 680, margin: '0 auto', padding: '0 0 60px' } as React.CSSProperties,
   card: { background: '#111', border: '1px solid rgba(221,170,82,0.12)', borderRadius: 20, padding: '24px', marginBottom: 20 } as React.CSSProperties,
@@ -116,9 +118,7 @@ export default function CreateEvent() {
     }
   };
 
-  const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
-
-  const getCurrentLocation = () => {
+ = () => {
     setLocationLoading(true);
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
@@ -151,8 +151,10 @@ export default function CreateEvent() {
     if (query.length < 3) { setLocationSuggestions([]); setShowSuggestions(false); return; }
     setLocationLoading(true);
     try {
-      const res = await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?access_token=${MAPBOX_TOKEN}&limit=6&types=place,address,poi`);
+      const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?access_token=${MAPBOX_TOKEN}&limit=6&types=place,address,poi,neighborhood,locality`;
+      const res = await fetch(url);
       const data = await res.json();
+      if (data.message) { console.error('Mapbox error:', data.message); }
       const suggestions = (data.features || []).map((f: any) => ({
         name: f.text,
         address: f.place_name,
@@ -161,7 +163,7 @@ export default function CreateEvent() {
       }));
       setLocationSuggestions(suggestions);
       setShowSuggestions(suggestions.length > 0);
-    } catch {}
+    } catch (e) { console.error('Search failed:', e); }
     finally { setLocationLoading(false); }
   };
 
@@ -330,7 +332,8 @@ export default function CreateEvent() {
                 alt="Event Location"
                 width="100%"
                 style={{ display: 'block', height: 200, objectFit: 'cover' }}
-                src={`https://api.mapbox.com/styles/v1/mapbox/dark-v11/static/pin-s+FB8B24(${formData.location.longitude},${formData.location.latitude})/${formData.location.longitude},${formData.location.latitude},14,0/600x200@2x?access_token=${MAPBOX_TOKEN}`}
+                src={`https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/pin-s+FB8B24(${formData.location.longitude},${formData.location.latitude})/${formData.location.longitude},${formData.location.latitude},14,0/600x200@2x?access_token=${MAPBOX_TOKEN}`}
+                onError={e => { (e.target as HTMLImageElement).src = `https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/${formData.location.longitude},${formData.location.latitude},14,0/600x200?access_token=${MAPBOX_TOKEN}`; }}
               />
             </div>
           )}
